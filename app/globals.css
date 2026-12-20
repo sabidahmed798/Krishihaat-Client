@@ -4,6 +4,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    --color-brand-teal: #0e3a40;
+    --color-brand-teal-soft: #14454c;
+    --color-brand-ink: #112a33;
+    --color-brand-cream: #f4eedd;
+    --color-brand-orange: #e05c33;
+    --color-brand-green: #3f9e5a;
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: var(--font-sans);
