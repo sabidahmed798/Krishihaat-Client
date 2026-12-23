@@ -17,13 +17,14 @@ import { dashboardPathForRole, normalizeRole, roleLabel } from "@/lib/roles"
 
 const breadcrumbs = [
   { href: "/dashboard/inventory/history", label: "Inventory History" },
-  { href: "/dashboard/inventory", label: "Inventory Items" },
+  { href: "/dashboard/inventory", label: "Add New Batch" },
   { href: "/dashboard/products", label: "Product Details" },
   { href: "/dashboard/profile", label: "Profile" },
   { href: "/dashboard/orders", label: "My Orders" },
   { href: "/dashboard/payments", label: "Payment History" },
+  { href: "/dashboard/batches", label: "My Batches" },
   { href: "/dashboard/user", label: "Overview" },
-  { href: "/dashboard/operator", label: "Operator Dashboard" },
+  { href: "/dashboard/operator", label: "Overview" },
   { href: "/dashboard/admin", label: "Admin Dashboard" },
   { href: "/dashboard", label: "Dashboard" },
 ] as const

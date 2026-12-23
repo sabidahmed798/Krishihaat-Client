@@ -5,12 +5,19 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "cn"
 import { authClient } from "@/lib/auth-client"
-import { dashboardPathForRole, normalizeRole } from "@/lib/roles"
+import { dashboardPathForRole, normalizeRole, type UserRole } from "@/lib/roles"
 
 const userNavItems = [
   { href: "/dashboard", label: "Overview" },
   { href: "/dashboard/orders", label: "My Orders" },
   { href: "/dashboard/payments", label: "Payment History" },
+  { href: "/dashboard/profile", label: "My Profile" },
+] as const
+
+const operatorNavItems = [
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/inventory", label: "Add New Batch" },
+  { href: "/dashboard/batches", label: "My Batches" },
   { href: "/dashboard/profile", label: "My Profile" },
 ] as const
 
@@ -22,6 +29,14 @@ const staffNavItems = [
   { href: "/dashboard/profile", label: "Profile" },
 ] as const
 
+type NavItem = { href: string; label: string }
+
+function navItemsForRole(role: UserRole): readonly NavItem[] {
+  if (role === "operator") return operatorNavItems
+  if (role === "admin") return staffNavItems
+  return userNavItems
+}
+
 export function DashboardSidebar() {
   const pathname = usePathname()
   const { data: session, isPending } = authClient.useSession()
@@ -29,7 +44,7 @@ export function DashboardSidebar() {
   const role = normalizeRole(session?.user?.role)
   const homeHref = dashboardPathForRole(role)
 
-  const items = (role === "user" ? userNavItems : staffNavItems).map((item) =>
+  const items = navItemsForRole(role).map((item) =>
     item.href === "/dashboard" ? { ...item, href: homeHref } : item
   )
 
