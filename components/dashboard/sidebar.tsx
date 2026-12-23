@@ -7,7 +7,14 @@ import { cn } from "cn"
 import { authClient } from "@/lib/auth-client"
 import { dashboardPathForRole, normalizeRole } from "@/lib/roles"
 
-const navItems = [
+const userNavItems = [
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/orders", label: "My Orders" },
+  { href: "/dashboard/payments", label: "Payment History" },
+  { href: "/dashboard/profile", label: "My Profile" },
+] as const
+
+const staffNavItems = [
   { href: "/dashboard", label: "Dashboard" },
   { href: "/dashboard/inventory", label: "Inventory" },
   { href: "/dashboard/inventory/history", label: "Inventory History" },
@@ -17,11 +24,12 @@ const navItems = [
 
 export function DashboardSidebar() {
   const pathname = usePathname()
-  const { data: session } = authClient.useSession()
+  const { data: session, isPending } = authClient.useSession()
 
-  const homeHref = dashboardPathForRole(normalizeRole(session?.user?.role))
+  const role = normalizeRole(session?.user?.role)
+  const homeHref = dashboardPathForRole(role)
 
-  const items = navItems.map((item) =>
+  const items = (role === "user" ? userNavItems : staffNavItems).map((item) =>
     item.href === "/dashboard" ? { ...item, href: homeHref } : item
   )
 
@@ -37,24 +45,25 @@ export function DashboardSidebar() {
       </div>
 
       <nav className="flex flex-col gap-1 px-3 pb-4" aria-label="Dashboard">
-        {items.map((item) => {
-          const isActive = item.href === activeHref
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={isActive ? "page" : undefined}
-              className={cn(
-                "rounded-lg px-3 py-2 text-sm transition-colors",
-                isActive
-                  ? "bg-white font-medium text-brand-ink"
-                  : "text-white/70 hover:bg-white/10 hover:text-white"
-              )}
-            >
-              {item.label}
-            </Link>
-          )
-        })}
+        {!isPending &&
+          items.map((item) => {
+            const isActive = item.href === activeHref
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm transition-colors",
+                  isActive
+                    ? "bg-white font-medium text-brand-ink"
+                    : "text-white/70 hover:bg-white/10 hover:text-white"
+                )}
+              >
+                {item.label}
+              </Link>
+            )
+          })}
       </nav>
     </aside>
   )
