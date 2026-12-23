@@ -1,13 +1,22 @@
 import Link from "next/link"
+import { redirect } from "next/navigation"
 import { Leaf } from "lucide-react"
 
 import { LoginForm } from "@/components/login-form"
+import { dashboardPathForRole } from "@/lib/roles"
+import { getCurrentSession } from "@/lib/session"
 
 export const metadata = {
   title: "Login · KrishiHaat",
 }
 
-export default function LoginPage() {
+export default async function LoginPage() {
+  const session = await getCurrentSession()
+
+  if (session) {
+    redirect(dashboardPathForRole(session.user.role))
+  }
+
   return (
     <div className="grid min-h-svh lg:grid-cols-[2fr_3fr]">
       <section className="flex flex-col justify-between bg-brand-teal p-8 text-white sm:p-12">

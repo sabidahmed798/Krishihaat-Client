@@ -1,11 +1,11 @@
+"use client"
+
+import Link from "next/link"
+
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { authClient } from "@/lib/auth-client"
 
 const featuredHarvest = {
   name: "Rajshahi Himsagar Mango",
@@ -16,6 +16,10 @@ const featuredHarvest = {
 }
 
 export function HeroBanner() {
+  const { data: session, isPending } = authClient.useSession()
+
+  const showRegisterCta = !isPending && !session
+
   const claimedPercent = Math.round(
     ((featuredHarvest.offeredKg - featuredHarvest.availableKg) /
       featuredHarvest.offeredKg) *
@@ -41,22 +45,28 @@ export function HeroBanner() {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
+              nativeButton={false}
               size="lg"
+              render={<Link href="/harvest-batches" />}
               className="rounded-full bg-brand-orange px-7 font-semibold text-white hover:bg-brand-orange/90"
             >
               Browse Harvests
             </Button>
-            <Button
-              size="lg"
-              variant="outline"
-              className="rounded-full border-white/40 bg-transparent px-7 font-semibold text-white hover:bg-white/10 hover:text-white"
-            >
-              Sell Your Harvest
-            </Button>
+            {showRegisterCta && (
+              <Button
+                nativeButton={false}
+                size="lg"
+                variant="outline"
+                render={<Link href="/register" />}
+                className="rounded-full border-white/40 bg-transparent px-7 font-semibold text-white hover:bg-white/10 hover:text-white"
+              >
+                Sell Your Harvest
+              </Button>
+            )}
           </div>
         </div>
 
-        <Card className="overflow-hidden rounded-2xl gap-0 bg-card p-0 ring-0 shadow-2xl shadow-black/30">
+        <Card className="gap-0 overflow-hidden rounded-2xl bg-card p-0 shadow-2xl ring-0 shadow-black/30">
           <div className="relative flex h-56 items-end bg-[linear-gradient(135deg,#0f3f44_0%,#1f6b57_45%,#8ecf9a_100%)] p-6 sm:h-64">
             <CardHeader className="p-0">
               <CardTitle className="text-xl font-semibold text-white sm:text-2xl">

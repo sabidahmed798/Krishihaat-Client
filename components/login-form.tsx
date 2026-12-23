@@ -1,28 +1,46 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { LoaderCircle } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { authClient } from "@/lib/auth-client"
+import { dashboardPathForRole } from "@/lib/roles"
 
 export function LoginForm() {
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   return (
     <form
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault()
         setLoading(true)
+        setError(null)
+
+        const formData = new FormData(event.currentTarget)
+        const { data, error: signInError } = await authClient.signIn.email({
+          email: String(formData.get("email") ?? ""),
+          password: String(formData.get("password") ?? ""),
+        })
+
+        if (signInError) {
+          setError(signInError.message ?? "Invalid email or password")
+          setLoading(false)
+          return
+        }
+
+        router.push(dashboardPathForRole(data?.user?.role))
+        router.refresh()
       }}
       className="flex flex-col gap-4"
     >
       <div className="flex flex-col gap-1.5">
-        <label
-          htmlFor="email"
-          className="text-sm font-medium text-foreground"
-        >
+        <label htmlFor="email" className="text-sm font-medium text-foreground">
           Email
         </label>
         <Input
@@ -54,13 +72,21 @@ export function LoginForm() {
         />
       </div>
 
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       <div className="mt-1 flex flex-wrap items-center gap-3">
         <Button
           type="submit"
           disabled={loading}
           className="h-10 rounded-full bg-brand-teal px-6 font-medium text-white hover:bg-brand-teal/90"
         >
-          {loading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+          {loading && (
+            <LoaderCircle className="animate-spin" aria-hidden="true" />
+          )}
           Login
         </Button>
         <Button

@@ -1,7 +1,10 @@
+"use client"
+
 import Link from "next/link"
+import { usePathname } from "next/navigation"
 import { Leaf } from "lucide-react"
 
-import { Button } from "@/components/ui/button"
+import { UserMenu } from "@/components/user-menu"
 import { cn } from "cn"
 
 const navLinks = [
@@ -11,9 +14,9 @@ const navLinks = [
   { href: "/about", label: "About" },
 ] as const
 
-const activePath = "/"
-
 export function SiteHeader() {
+  const pathname = usePathname()
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
@@ -26,7 +29,11 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
           {navLinks.map((link) => {
-            const isActive = link.href === activePath
+            const isActive =
+              link.href === "/"
+                ? pathname === "/"
+                : pathname === link.href ||
+                  pathname.startsWith(`${link.href}/`)
             return (
               <Link
                 key={link.href}
@@ -48,23 +55,7 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="outline"
-            size="lg"
-            render={<Link href="/login" />}
-            className="rounded-lg px-4 font-medium"
-          >
-            Login
-          </Button>
-          <Button
-            size="lg"
-            render={<Link href="/register" />}
-            className="rounded-lg bg-brand-ink px-4 font-medium text-white hover:bg-brand-ink/90"
-          >
-            Register
-          </Button>
-        </div>
+        <UserMenu />
       </div>
     </header>
   )

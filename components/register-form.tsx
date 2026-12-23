@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { LoaderCircle } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
@@ -12,19 +13,43 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { authClient } from "@/lib/auth-client"
+import { dashboardPathForRole, roleFromAccountType } from "@/lib/roles"
 
 const genderOptions = ["Female", "Male", "Other"] as const
 const accountTypeOptions = ["User (Buyer)", "Farmer group"] as const
 
 export function RegisterForm() {
+  const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
 
   return (
     <form
-      onSubmit={(event) => {
+      onSubmit={async (event) => {
         event.preventDefault()
         setLoading(true)
+        setError(null)
+
+        const formData = new FormData(event.currentTarget)
+        const role = roleFromAccountType(formData.get("accountType"))
+
+        const { error: signUpError } = await authClient.signUp.email({
+          name: String(formData.get("name") ?? ""),
+          email: String(formData.get("email") ?? ""),
+          password: String(formData.get("password") ?? ""),
+          role,
+        })
+
+        if (signUpError) {
+          setError(signUpError.message ?? "Could not create your account")
+          setLoading(false)
+          return
+        }
+
+        router.push(dashboardPathForRole(role))
+        router.refresh()
       }}
       className="flex flex-col gap-4"
     >
@@ -130,13 +155,21 @@ export function RegisterForm() {
         />
       </div>
 
+      {error && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+
       <div className="mt-1 flex flex-wrap items-center gap-3">
         <Button
           type="submit"
           disabled={loading}
           className="h-10 rounded-full bg-brand-teal px-6 font-medium text-white hover:bg-brand-teal/90"
         >
-          {loading && <LoaderCircle className="animate-spin" aria-hidden="true" />}
+          {loading && (
+            <LoaderCircle className="animate-spin" aria-hidden="true" />
+          )}
           Register
         </Button>
         <Button
