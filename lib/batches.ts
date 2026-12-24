@@ -92,6 +92,50 @@ export async function fetchBatches(
   return body.data
 }
 
+// Thrown when the API answers 404: the id is unknown (or malformed).
+export class BatchNotFoundError extends Error {
+  constructor(message = "Batch not found") {
+    super(message)
+    this.name = "BatchNotFoundError"
+  }
+}
+
+// One batch, used by the View Details page.
+export async function fetchBatch(id: string): Promise<Batch> {
+  const response = await fetch(
+    `${API_BASE_URL}/api/batches/${encodeURIComponent(id)}`
+  )
+
+  if (response.status === 404) {
+    throw new BatchNotFoundError()
+  }
+
+  if (!response.ok) {
+    let message = "Failed to load batch"
+
+    try {
+      const body = (await response.json()) as { message?: string }
+      if (body?.message) message = body.message
+    } catch {
+      // Keep the generic message when the body is not JSON.
+    }
+
+    throw new Error(message)
+  }
+
+  const body = (await response.json()) as {
+    success: boolean
+    message?: string
+    data?: Batch
+  }
+
+  if (!body.success || !body.data) {
+    throw new BatchNotFoundError(body.message || "Batch not found")
+  }
+
+  return body.data
+}
+
 // Mirrors the crop categories on the server (crop.model.ts enum).
 export const CATEGORIES = [
   "Fruit",

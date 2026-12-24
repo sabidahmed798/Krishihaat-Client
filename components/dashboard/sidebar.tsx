@@ -21,19 +21,20 @@ const operatorNavItems = [
   { href: "/dashboard/profile", label: "My Profile" },
 ] as const
 
-const staffNavItems = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/dashboard/inventory", label: "Inventory" },
-  { href: "/dashboard/inventory/history", label: "Inventory History" },
-  { href: "/dashboard/products", label: "Product Details" },
-  { href: "/dashboard/profile", label: "Profile" },
+const adminNavItems = [
+  { href: "/dashboard", label: "Overview" },
+  { href: "/dashboard/crops", label: "Manage Crops" },
+  { href: "/dashboard/users", label: "Manage Users" },
+  { href: "/dashboard/all-batches", label: "All Batches" },
+  { href: "/dashboard/transactions", label: "Transactions" },
+  { href: "/dashboard/profile", label: "My Profile" },
 ] as const
 
 type NavItem = { href: string; label: string }
 
 function navItemsForRole(role: UserRole): readonly NavItem[] {
   if (role === "operator") return operatorNavItems
-  if (role === "admin") return staffNavItems
+  if (role === "admin") return adminNavItems
   return userNavItems
 }
 
