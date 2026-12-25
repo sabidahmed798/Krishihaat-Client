@@ -103,13 +103,13 @@ export default async function BatchDetailPage({ params }: PageProps) {
 
 function BatchDetails({ batch }: { batch: Batch }) {
   const status = STATUS_STYLES[batch.status]
-  const claimedPercent =
+  // The bar tracks what is still buyable, matching the design: 1,240 of
+  // 2,000 kg fills 62%.
+  const availablePercent =
     batch.totalKg > 0
       ? Math.min(
           100,
-          Math.round(
-            ((batch.totalKg - batch.availableKg) / batch.totalKg) * 100
-          )
+          Math.round((batch.availableKg / batch.totalKg) * 100)
         )
       : 0
 
@@ -185,15 +185,15 @@ function BatchDetails({ batch }: { batch: Batch }) {
           </p>
           <div
             role="progressbar"
-            aria-valuenow={claimedPercent}
+            aria-valuenow={availablePercent}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label="Harvest claimed"
+            aria-label="Harvest available"
             className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted"
           >
             <div
               className="h-full rounded-full bg-brand-teal"
-              style={{ width: `${claimedPercent}%` }}
+              style={{ width: `${availablePercent}%` }}
             />
           </div>
         </div>

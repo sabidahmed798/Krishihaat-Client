@@ -19,7 +19,8 @@ export function PreOrderCard({ batch }: { batch: Batch }) {
   const [address, setAddress] = React.useState("")
   const [quantity, setQuantity] = React.useState(String(batch.minOrderKg))
   const [quantityEdited, setQuantityEdited] = React.useState(false)
-  const [submitted, setSubmitted] = React.useState(false)
+  const [submitting, setSubmitting] = React.useState(false)
+  const [checkoutError, setCheckoutError] = React.useState<string | null>(null)
 
   const quantityKg = quantity.trim() === "" ? Number.NaN : Number(quantity)
 
@@ -43,7 +44,39 @@ export function PreOrderCard({ batch }: { batch: Batch }) {
       className="flex flex-col gap-4 rounded-xl border border-border bg-card p-5 sm:p-6 lg:sticky lg:top-20 lg:self-start"
       onSubmit={(event) => {
         event.preventDefault()
-        setSubmitted(true)
+        if (submitting || soldOut || quantityError) return
+
+        const form = event.currentTarget
+        setSubmitting(true)
+        setCheckoutError(null)
+
+        const body = new FormData(form)
+        body.set("batchId", batch._id)
+
+        fetch("/api/checkout_sessions", { method: "POST", body })
+          .then(async (response) => {
+            const data = (await response.json().catch(() => null)) as {
+              url?: string
+              error?: string
+            } | null
+
+            if (!response.ok || !data?.url) {
+              throw new Error(
+                data?.error ?? "Could not start checkout. Please try again."
+              )
+            }
+
+            // Full page navigation: Stripe hosts the payment page.
+            window.location.assign(data.url)
+          })
+          .catch((error: unknown) => {
+            setCheckoutError(
+              error instanceof Error
+                ? error.message
+                : "Could not start checkout. Please try again."
+            )
+            setSubmitting(false)
+          })
       }}
     >
       <p className="flex flex-wrap items-baseline gap-x-1.5">
@@ -101,7 +134,7 @@ export function PreOrderCard({ batch }: { batch: Batch }) {
           onChange={(event) => {
             setQuantity(event.target.value)
             setQuantityEdited(true)
-            setSubmitted(false)
+            setCheckoutError(null)
           }}
           className={inputClass}
         />
@@ -130,16 +163,26 @@ export function PreOrderCard({ batch }: { batch: Batch }) {
 
       <Button
         type="submit"
-        disabled={soldOut || Boolean(quantityError)}
+        disabled={soldOut || Boolean(quantityError) || submitting}
         className="h-10 w-full rounded-full bg-brand-orange px-6 font-semibold text-white hover:bg-brand-orange/90"
       >
-        {soldOut ? "Sold Out" : "Pre-order Now"}
+        {soldOut
+          ? "Sold Out"
+          : submitting
+            ? "Redirecting to payment…"
+            : "Pre-order Now"}
       </Button>
 
-      {submitted && !quantityError && (
-        <p role="status" className="text-center text-sm text-brand-green">
-          Pre-order submitted for {orderedKg.toLocaleString("en-US")} kg ·{" "}
-          {taka(total)}.
+      {checkoutError && (
+        <p role="alert" className="text-center text-sm text-destructive">
+          {checkoutError}
+        </p>
+      )}
+
+      {!checkoutError && (
+        <p className="text-center text-xs text-muted-foreground">
+          You&apos;ll be taken to Stripe&apos;s secure page to pay {taka(total)}
+          .
         </p>
       )}
     </form>
