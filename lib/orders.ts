@@ -108,6 +108,9 @@ function toOrder(session: Stripe.Checkout.Session, batch: Batch | null): Order {
     status,
     payment,
     createdAt: new Date(session.created * 1000).toISOString(),
+    cropName: batch?.cropName ?? session.metadata?.cropName ?? undefined,
+    category: batch?.category,
+    image: batch?.image,
   }
 }
 

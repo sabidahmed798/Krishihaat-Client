@@ -1,7 +1,7 @@
 export interface MonthlyBucket {
   label: string
   total: number
-  /** The current month is highlighted in gold, older months stay green. */
+  /** The current month is highlighted, older months stay green. */
   current: boolean
 }
 
@@ -45,9 +45,20 @@ function tickLabel(value: number): string {
   return `৳${value}`
 }
 
-// Paid-order revenue per month for the last 8 months, drawn as a CSS bar
-// chart so the labels stay crisp at any width.
-export function MonthlyRevenueCard({ data }: { data: MonthlyBucket[] }) {
+// Paid-order money per month, drawn as a CSS bar chart so the labels stay
+// crisp at any width. Shared by the operator (revenue) and user (spending)
+// dashboards — copy and the current-month colour come from the caller.
+export function MonthlyBarsCard({
+  title,
+  subtitle,
+  data,
+  highlightColor = "var(--color-brand-orange)",
+}: {
+  title: string
+  subtitle: string
+  data: MonthlyBucket[]
+  highlightColor?: string
+}) {
   const max = Math.max(0, ...data.map((entry) => entry.total))
   const hasData = max > 0
   const yMax = hasData ? niceMax(max) : 1
@@ -56,15 +67,13 @@ export function MonthlyRevenueCard({ data }: { data: MonthlyBucket[] }) {
   return (
     <div className="flex flex-col rounded-2xl border border-brand-teal/15 bg-white p-5">
       <h2 className="font-serif text-[21px] leading-snug font-semibold text-brand-ink">
-        Monthly revenue
+        {title}
       </h2>
-      <p className="mt-0.5 text-[13px] text-brand-ink/60">
-        Paid orders on your batches, last 8 months
-      </p>
+      <p className="mt-0.5 text-[13px] text-brand-ink/60">{subtitle}</p>
 
       {!hasData ? (
         <p className="flex min-h-[212px] flex-1 items-center justify-center text-[13px] text-brand-ink/60">
-          No paid orders in the last 8 months.
+          No paid pre-orders yet.
         </p>
       ) : (
         <div className="mt-6 flex flex-1 flex-col">
@@ -95,7 +104,7 @@ export function MonthlyRevenueCard({ data }: { data: MonthlyBucket[] }) {
                       style={{
                         height: `${Math.max((entry.total / yMax) * 100, 2)}%`,
                         backgroundColor: entry.current
-                          ? "var(--color-brand-orange)"
+                          ? highlightColor
                           : "var(--color-brand-forest)",
                       }}
                     />

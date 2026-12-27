@@ -1,8 +1,8 @@
 import { KgSoldCard } from "@/components/dashboard/kg-sold-card"
-import { MonthlyRevenueCard } from "@/components/dashboard/monthly-revenue-card"
+import { MonthlyBarsCard } from "@/components/dashboard/monthly-bars-card"
 import { OpenBatchesCard } from "@/components/dashboard/open-batches-card"
 import { OverviewStats } from "@/components/dashboard/overview-stats"
-import { RevenueByCropCard } from "@/components/dashboard/revenue-by-crop-card"
+import { DonutCard } from "@/components/dashboard/donut-card"
 import { apiFetch } from "@/lib/operator-api"
 import { requireRole } from "@/lib/session"
 
@@ -211,8 +211,18 @@ export default async function OperatorOverviewPage() {
           />
 
           <section className="grid gap-3.5 lg:grid-cols-[1.5fr_1fr]">
-            <MonthlyRevenueCard data={monthly} />
-            <RevenueByCropCard slices={crops} total={totalRevenue} />
+            <MonthlyBarsCard
+              title="Monthly revenue"
+              subtitle="Paid orders on your batches, last 8 months"
+              data={monthly}
+            />
+            <DonutCard
+              title="Revenue by crop"
+              subtitle="Hover or tap a slice to see the amount"
+              slices={crops}
+              total={totalRevenue}
+              centerCaption="from paid orders"
+            />
           </section>
 
           <section className="grid gap-3.5 lg:grid-cols-[1fr_1.55fr]">

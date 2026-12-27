@@ -17,6 +17,10 @@ export interface Order {
   status: OrderStatus
   payment: PaymentStatus
   createdAt: string
+  /** Joined from the batch (falls back to checkout metadata) for charts. */
+  cropName?: string
+  category?: string
+  image?: string
 }
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
