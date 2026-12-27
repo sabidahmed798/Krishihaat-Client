@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { headers } from "next/headers"
 
 import { BatchNotFoundError, fetchBatch } from "@/lib/batches"
+import { getCurrentSession } from "@/lib/session"
 import { stripe } from "@/lib/stripe"
 
 // Stripe's smallest charge for BDT is ৳50.00 (5000 paisa).
@@ -65,6 +66,15 @@ export async function POST(request: Request) {
       )
     }
 
+    // Stamp the buyer so My Orders only lists their own pre-orders. A guest
+    // checkout still succeeds, it just isn't linked to an account.
+    let userId = ""
+    try {
+      userId = (await getCurrentSession())?.user.id ?? ""
+    } catch {
+      userId = ""
+    }
+
     const headersList = await headers()
     const origin =
       headersList.get("origin") ??
@@ -87,6 +97,7 @@ export async function POST(request: Request) {
         },
       ],
       metadata: {
+        userId,
         batchId: batch._id,
         cropName: batch.cropName,
         quantityKg: String(quantityKg),

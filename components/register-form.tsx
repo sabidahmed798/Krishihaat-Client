@@ -40,6 +40,9 @@ export function RegisterForm() {
           email: String(formData.get("email") ?? ""),
           password: String(formData.get("password") ?? ""),
           role,
+          // Stored on the account so the API's verifyOperator can copy it
+          // onto batches (createBatch requires it for farmer groups).
+          farmName: String(formData.get("farmName") ?? "").trim(),
         })
 
         if (signUpError) {

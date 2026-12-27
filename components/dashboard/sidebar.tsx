@@ -16,9 +16,9 @@ const userNavItems = [
 
 const operatorNavItems = [
   { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/inventory", label: "Add New Batch" },
+  { href: "/dashboard/inventory", label: "Add Batch" },
   { href: "/dashboard/batches", label: "My Batches" },
-  { href: "/dashboard/profile", label: "My Profile" },
+  { href: "/dashboard/profile", label: "Profile" },
 ] as const
 
 const adminNavItems = [
@@ -57,7 +57,7 @@ export function DashboardSidebar() {
   return (
     <aside className="flex w-60 shrink-0 flex-col bg-brand-teal text-white">
       <div className="px-5 py-4">
-        <span className="text-base font-bold tracking-tight">Dashboard</span>
+        <span className="text-base font-bold tracking-tight">Krishihaat</span>
       </div>
 
       <nav className="flex flex-col gap-1 px-3 pb-4" aria-label="Dashboard">

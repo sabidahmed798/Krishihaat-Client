@@ -28,6 +28,46 @@ export const auth = betterAuth({
           },
         },
       },
+      // Editable profile details shown on the My Profile page. All optional so
+      // accounts created before they existed keep working.
+      phone: { type: "string", required: false, returned: true, input: true },
+      // The Express API's verifyOperator copies this onto every batch the
+      // operator creates, and createBatch rejects accounts without one.
+      farmName: {
+        type: "string",
+        required: false,
+        returned: true,
+        input: true,
+      },
+      // Set to true by an admin from the Manage Users page; the API's
+      // requireVerifiedOperator blocks batch creation until then.
+      // input: false — users must never be able to verify themselves.
+      isVerified: {
+        type: "boolean",
+        required: false,
+        defaultValue: false,
+        returned: true,
+        input: false,
+      },
+      district: {
+        type: "string",
+        required: false,
+        returned: true,
+        input: true,
+      },
+      upazila: { type: "string", required: false, returned: true, input: true },
+      language: {
+        type: "string",
+        required: false,
+        returned: true,
+        input: true,
+      },
+      preferredCrop: {
+        type: "string",
+        required: false,
+        returned: true,
+        input: true,
+      },
     },
   },
   database: mongodbAdapter(db, { client }),

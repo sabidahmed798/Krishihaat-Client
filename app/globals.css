@@ -11,6 +11,11 @@
     --color-brand-cream: #f4eedd;
     --color-brand-orange: #e05c33;
     --color-brand-green: #3f9e5a;
+    --color-brand-forest: #1e4d2b;
+    --color-brand-forest-soft: #2b6239;
+    --color-brand-gold: #e5a51c;
+    --color-brand-sage: #eef2e4;
+    --color-brand-moss: #5b6b58;
 }
 
 @theme inline {

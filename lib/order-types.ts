@@ -1,0 +1,53 @@
+// Shared order shapes and labels. Kept out of lib/orders.ts so client
+// components can import them without pulling Stripe into the browser bundle.
+
+export type OrderStatus =
+  "confirmed" | "dispatched" | "delivered" | "cancelled" | "failed"
+
+export type PaymentStatus = "paid" | "refund_pending" | "unpaid"
+
+export interface Order {
+  id: string
+  batchId: string
+  batchTitle: string
+  farmName: string
+  quantityKg: number
+  totalTaka: number
+  harvestDate: string | null
+  status: OrderStatus
+  payment: PaymentStatus
+  createdAt: string
+}
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  confirmed: "Confirmed",
+  dispatched: "Dispatched",
+  delivered: "Delivered",
+  cancelled: "Cancelled",
+  failed: "Failed",
+}
+
+export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
+  paid: "Paid",
+  refund_pending: "Refund Pending",
+  unpaid: "Unpaid",
+}
+
+// One row of Payment History: the money movement itself, independent of how
+// the order is progressing.
+export type TransactionStatus = "valid" | "failed"
+
+export interface Payment {
+  id: string
+  reference: string
+  cropName: string
+  amountTaka: number
+  method: string
+  status: TransactionStatus
+  createdAt: string
+}
+
+export const TRANSACTION_STATUS_LABELS: Record<TransactionStatus, string> = {
+  valid: "Valid",
+  failed: "Failed",
+}

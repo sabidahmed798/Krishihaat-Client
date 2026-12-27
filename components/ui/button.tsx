@@ -1,3 +1,5 @@
+import type { ReactElement } from "react"
+
 import { Button as ButtonPrimitive } from "@base-ui/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
@@ -43,11 +45,22 @@ function Button({
   className,
   variant = "default",
   size = "default",
+  render,
   ...props
 }: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+  // This codebase renders buttons as links via render={<Link/>}. Base UI then
+  // clones an <a> instead of a <button>, so nativeButton must be false —
+  // otherwise it warns that native button semantics (type, Space activation)
+  // were dropped. Explicit render={<button/>} keeps the native behavior.
+  const isNativeButton =
+    render == null ||
+    (render as ReactElement<{ type?: unknown }>).type === "button"
+
   return (
     <ButtonPrimitive
       data-slot="button"
+      render={render}
+      nativeButton={isNativeButton}
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />

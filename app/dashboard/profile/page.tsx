@@ -1,16 +1,34 @@
+import {
+  ProfileForm,
+  type ProfileValues,
+} from "@/components/dashboard/profile-form"
 import { requireAuth } from "@/lib/session"
 
+export const metadata = {
+  title: "My Profile · KrishiHaat",
+}
+
 export default async function ProfilePage() {
-  await requireAuth()
+  const session = await requireAuth()
+  const user = session.user
+
+  const initialValues: ProfileValues = {
+    name: user.name ?? "",
+    email: user.email ?? "",
+    phone: user.phone ?? "",
+    district: user.district ?? "",
+    upazila: user.upazila ?? "",
+    language: user.language ?? "",
+    preferredCrop: user.preferredCrop ?? "",
+    farmName: user.farmName ?? "",
+  }
 
   return (
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
-      <h1 className="text-2xl font-bold tracking-tight text-foreground">
-        Profile
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
+      <h1 className="text-3xl font-bold tracking-tight text-foreground">
+        My Profile
       </h1>
-      <p className="text-sm text-muted-foreground">
-        Your account details and preferences will appear here.
-      </p>
+      <ProfileForm initialValues={initialValues} />
     </div>
   )
 }

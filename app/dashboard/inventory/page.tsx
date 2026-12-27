@@ -1,12 +1,12 @@
 import { HarvestBatchForm } from "@/components/harvest-batch-form"
-import { requireAuth } from "@/lib/session"
+import { requireRole } from "@/lib/session"
 
 export const metadata = {
   title: "Add a Harvest Batch · KrishiHaat",
 }
 
 export default async function InventoryPage() {
-  await requireAuth()
+  await requireRole("operator")
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-col gap-6">
