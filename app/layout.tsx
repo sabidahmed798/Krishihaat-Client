@@ -1,4 +1,4 @@
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono, Lora } from "next/font/google"
 
 import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -11,6 +11,9 @@ const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
+
+// Serif for display text (dashboard headings, big numbers) via `font-serif`.
+const lora = Lora({ subsets: ["latin"], variable: "--font-lora" })
 
 export default function RootLayout({
   children,
@@ -25,7 +28,8 @@ export default function RootLayout({
         "antialiased",
         fontMono.variable,
         "font-sans",
-        geist.variable
+        geist.variable,
+        lora.variable
       )}
     >
       <body>

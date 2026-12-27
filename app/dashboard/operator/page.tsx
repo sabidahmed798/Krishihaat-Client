@@ -1,11 +1,8 @@
-import Link from "next/link"
-
-import type {
-  OperatorBatch,
-  OperatorBatchStatus,
-} from "@/components/dashboard/batches-table"
-import { OverviewBatchesTable } from "@/components/dashboard/overview-batches-table"
-import { Card, CardContent } from "@/components/ui/card"
+import { KgSoldCard } from "@/components/dashboard/kg-sold-card"
+import { MonthlyRevenueCard } from "@/components/dashboard/monthly-revenue-card"
+import { OpenBatchesCard } from "@/components/dashboard/open-batches-card"
+import { OverviewStats } from "@/components/dashboard/overview-stats"
+import { RevenueByCropCard } from "@/components/dashboard/revenue-by-crop-card"
 import { apiFetch } from "@/lib/operator-api"
 import { requireRole } from "@/lib/session"
 
@@ -13,90 +10,179 @@ export const metadata = {
   title: "Overview · KrishiHaat",
 }
 
+// "Sept" rather than "Sep", matching the design's axis labels.
+const MONTH_LABELS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sept",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const
+
 // Shape of one batch as the Express API returns it (batch.model.ts).
 interface ApiBatch {
   _id: string
   title: string
+  cropName: string
   harvestDate: string
   totalKg: number
   availableKg: number
   pricePerKg: number
-  status: OperatorBatchStatus
+  status: "open" | "dispatched" | "delivered" | "cancelled"
 }
 
-// "10 Jun" — day and short month, as the design shows.
-const formatHarvest = (value: string) =>
+// One pre-order (order.model.ts) — only the fields the charts read.
+interface ApiOrder {
+  _id: string
+  cropName: string
+  totalAmount: number
+  paymentStatus: string
+  createdAt: string
+}
+
+interface BatchOrdersResult {
+  orders: ApiOrder[]
+}
+
+// "31 Jan 2027" for the open-batch tiles.
+const formatDate = (value: string) =>
   new Date(value).toLocaleDateString("en-GB", {
-    day: "2-digit",
+    day: "numeric",
     month: "short",
+    year: "numeric",
   })
 
-const formatNumber = (value: number) => value.toLocaleString("en-US")
-
-// Compact taka amounts: ৳4.2L (lakh) and ৳1.2Cr (crore), plain below a lakh.
-const formatTaka = (value: number) => {
-  if (value >= 1e7) return `৳${(value / 1e7).toFixed(1)}Cr`
-  if (value >= 1e5) return `৳${(value / 1e5).toFixed(1)}L`
-  return `৳${value.toLocaleString("en-US")}`
-}
-
-function toOverviewBatch(batch: ApiBatch): OperatorBatch {
-  return {
-    id: String(batch._id),
-    name: batch.title,
-    cropName: "",
-    image: "",
-    harvestDate: formatHarvest(batch.harvestDate),
-    soldKg: Math.max(0, batch.totalKg - batch.availableKg),
-    totalKg: batch.totalKg,
-    pricePerKg: batch.pricePerKg,
-    status: batch.status,
-  }
-}
-
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <Card>
-      <CardContent className="flex flex-col gap-1">
-        <span className="text-sm text-muted-foreground">{label}</span>
-        <span className="text-3xl font-bold tracking-tight text-brand-ink">
-          {value}
-        </span>
-      </CardContent>
-    </Card>
-  )
-}
-
-// Operator Overview: welcome line, verification banner, four stat cards and
-// a compact My Batches table with the next status transition per row.
+// Operator Overview: welcome line, verification banner, four stat cards,
+// revenue charts and the booking-progress panels.
 export default async function OperatorOverviewPage() {
   const session = await requireRole("operator")
   const { user } = session
 
-  let batches: OperatorBatch[] = []
+  let batches: ApiBatch[] = []
+  let orders: ApiOrder[] = []
   let loadError: string | null = null
 
   try {
-    const rows = await apiFetch<ApiBatch[]>("/batches/my-batches")
-    batches = rows.map(toOverviewBatch)
+    batches = await apiFetch<ApiBatch[]>("/batches/my-batches")
+
+    // Revenue is paid orders across all of this operator's batches, so each
+    // batch's order list is pulled in parallel; one failed batch is skipped
+    // rather than blanking the whole dashboard.
+    const results = await Promise.all(
+      batches.map((batch) =>
+        apiFetch<BatchOrdersResult>(
+          `/batches/${encodeURIComponent(batch._id)}/orders`
+        ).catch(() => null)
+      )
+    )
+
+    orders = results.flatMap((result) => result?.orders ?? [])
   } catch (error) {
     loadError =
-      error instanceof Error ? error.message : "Failed to load your batches."
+      error instanceof Error
+        ? error.message
+        : "Failed to load your dashboard."
   }
 
-  const openCount = batches.filter((batch) => batch.status === "open").length
-  const kgSold = batches.reduce((sum, batch) => sum + batch.soldKg, 0)
-  const revenue = batches.reduce(
-    (sum, batch) => sum + batch.soldKg * batch.pricePerKg,
+  const openBatches = batches.filter((batch) => batch.status === "open")
+  const kgSold = batches.reduce(
+    (sum, batch) => sum + Math.max(0, batch.totalKg - batch.availableKg),
     0
   )
-  const recent = batches.slice(0, 5)
+
+  // Revenue counts valid payments only: refunds pending and unpaid orders
+  // are excluded, matching the card's caption.
+  const paidOrders = orders.filter((order) => order.paymentStatus === "paid")
+  const totalRevenue = paidOrders.reduce(
+    (sum, order) => sum + order.totalAmount,
+    0
+  )
+
+  // Last 8 calendar months, current month last (and highlighted).
+  const now = new Date()
+  const monthly = Array.from({ length: 8 }, (_, index) => {
+    const date = new Date(now.getFullYear(), now.getMonth() - 7 + index, 1)
+
+    return {
+      label: MONTH_LABELS[date.getMonth()],
+      year: date.getFullYear(),
+      month: date.getMonth(),
+      total: 0,
+      current: index === 7,
+    }
+  })
+
+  const monthIndex = new Map(
+    monthly.map((entry, index) => [`${entry.year}-${entry.month}`, index])
+  )
+
+  for (const order of paidOrders) {
+    const date = new Date(order.createdAt)
+    const index = monthIndex.get(`${date.getFullYear()}-${date.getMonth()}`)
+
+    if (index !== undefined) monthly[index].total += order.totalAmount
+  }
+
+  const cropTotals = new Map<string, number>()
+
+  for (const order of paidOrders) {
+    const cropName = order.cropName?.trim() || "Other crops"
+    cropTotals.set(cropName, (cropTotals.get(cropName) ?? 0) + order.totalAmount)
+  }
+
+  const crops = [...cropTotals]
+    .map(([name, amount]) => ({ name, amount }))
+    .sort((a, b) => b.amount - a.amount)
+
+  const kgSoldRows = batches
+    .map((batch) => ({
+      id: String(batch._id),
+      title: batch.title,
+      soldKg: Math.max(0, batch.totalKg - batch.availableKg),
+      soldOut: batch.availableKg === 0,
+    }))
+    .filter((row) => row.soldKg > 0)
+    .sort((a, b) => b.soldKg - a.soldKg)
+    .slice(0, 3)
+
+  // The design shows a 2×2 preview; the full list lives on My Batches.
+  const openTiles = openBatches.slice(0, 4).map((batch) => {
+    const bookedKg = Math.max(0, batch.totalKg - batch.availableKg)
+
+    return {
+      id: String(batch._id),
+      title: batch.title,
+      harvestLabel: formatDate(batch.harvestDate),
+      pricePerKg: batch.pricePerKg,
+      totalKg: batch.totalKg,
+      bookedKg,
+      leftKg: batch.availableKg,
+      soldOut: batch.availableKg === 0,
+    }
+  })
+
+  const name = (user.name || user.farmName || "there").trim()
+  const firstName = name.split(/\s+/)[0]
 
   return (
-    <div className="flex w-full flex-col gap-6">
-      <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-        Welcome, {user.farmName || user.name}
-      </h1>
+    // Full-bleed brand cream inside the padded dashboard main (same bg the
+    // My Batches page uses).
+    <div className="-mx-6 -my-8 flex min-h-[calc(100%+4rem)] flex-col gap-3.5 bg-brand-cream px-6 py-8">
+      <header className="mb-3">
+        <h1 className="font-serif text-[34px] leading-tight font-bold text-brand-ink">
+          Welcome, {firstName}
+        </h1>
+        {user.farmName && (
+          <p className="mt-1 text-[13px] text-brand-ink/60">{user.farmName}</p>
+        )}
+      </header>
 
       {!user.isVerified && (
         <div
@@ -108,43 +194,33 @@ export default async function OperatorOverviewPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard label="Total batches" value={formatNumber(batches.length)} />
-        <StatCard label="Open batches" value={formatNumber(openCount)} />
-        <StatCard label="Kg sold" value={formatNumber(kgSold)} />
-        <StatCard label="Revenue (BDT)" value={formatTaka(revenue)} />
-      </div>
+      {loadError ? (
+        <div className="rounded-2xl border border-brand-teal/15 bg-white px-6 py-12 text-center">
+          <p className="font-serif text-lg font-semibold text-brand-ink">
+            We couldn&apos;t load your dashboard.
+          </p>
+          <p className="mt-1.5 text-sm text-brand-ink/60">{loadError}</p>
+        </div>
+      ) : (
+        <>
+          <OverviewStats
+            totalBatches={batches.length}
+            openBatches={openBatches.length}
+            kgSold={kgSold}
+            revenue={totalRevenue}
+          />
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold tracking-tight text-foreground">
-          My Batches
-        </h2>
+          <section className="grid gap-3.5 lg:grid-cols-[1.5fr_1fr]">
+            <MonthlyRevenueCard data={monthly} />
+            <RevenueByCropCard slices={crops} total={totalRevenue} />
+          </section>
 
-        {loadError ? (
-          <div
-            role="alert"
-            className="rounded-xl border border-[#e2e6d6] bg-card px-6 py-10 text-center"
-          >
-            <p className="text-sm font-medium text-foreground">
-              We couldn&apos;t load your batches.
-            </p>
-            <p className="mt-1 text-sm text-muted-foreground">{loadError}</p>
-          </div>
-        ) : recent.length === 0 ? (
-          <div className="rounded-xl border border-[#e2e6d6] bg-card px-6 py-10 text-center text-sm text-muted-foreground">
-            No batches yet —{" "}
-            <Link
-              href="/dashboard/inventory"
-              className="font-medium text-brand-teal underline-offset-4 hover:underline"
-            >
-              add your first batch
-            </Link>
-            .
-          </div>
-        ) : (
-          <OverviewBatchesTable batches={recent} />
-        )}
-      </section>
+          <section className="grid gap-3.5 lg:grid-cols-[1fr_1.55fr]">
+            <KgSoldCard rows={kgSoldRows} />
+            <OpenBatchesCard tiles={openTiles} />
+          </section>
+        </>
+      )}
     </div>
   )
 }
