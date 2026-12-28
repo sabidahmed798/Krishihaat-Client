@@ -55,3 +55,30 @@ export const TRANSACTION_STATUS_LABELS: Record<TransactionStatus, string> = {
   valid: "Valid",
   failed: "Failed",
 }
+
+// Admin Transactions view: every settled checkout on the platform with the
+// buyer and operator joined in. "cancelled" covers payments whose Stripe
+// payment intent was cancelled; an expired session reads as failed.
+export type AdminTransactionStatus = "valid" | "failed" | "cancelled"
+
+export interface AdminTransaction {
+  id: string
+  /** Short receipt reference, e.g. KH-4821. */
+  reference: string
+  buyer: string
+  operator: string
+  crop: string
+  amountTaka: number
+  method: string
+  status: AdminTransactionStatus
+  createdAt: string
+}
+
+export const ADMIN_TRANSACTION_STATUS_LABELS: Record<
+  AdminTransactionStatus,
+  string
+> = {
+  valid: "Valid",
+  failed: "Failed",
+  cancelled: "Cancelled",
+}

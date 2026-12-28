@@ -23,11 +23,11 @@ const operatorNavItems = [
 
 const adminNavItems = [
   { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/crops", label: "Manage Crops" },
-  { href: "/dashboard/users", label: "Manage Users" },
-  { href: "/dashboard/all-batches", label: "All Batches" },
+  { href: "/dashboard/crops", label: "Crops" },
+  { href: "/dashboard/users", label: "Users" },
+  { href: "/dashboard/all-batches", label: "Batches" },
   { href: "/dashboard/transactions", label: "Transactions" },
-  { href: "/dashboard/profile", label: "My Profile" },
+  { href: "/dashboard/profile", label: "Profile" },
 ] as const
 
 type NavItem = { href: string; label: string }
@@ -57,7 +57,7 @@ export function DashboardSidebar() {
   return (
     <aside className="flex w-60 shrink-0 flex-col bg-brand-teal text-white">
       <div className="px-5 py-4">
-        <span className="text-base font-bold tracking-tight">Krishihaat</span>
+        <span className="text-base font-bold tracking-tight">KrishiHaat</span>
       </div>
 
       <nav className="flex flex-col gap-1 px-3 pb-4" aria-label="Dashboard">

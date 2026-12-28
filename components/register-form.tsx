@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import { toast } from "@/components/ui/toaster"
 import { authClient } from "@/lib/auth-client"
 import { dashboardPathForRole, roleFromAccountType } from "@/lib/roles"
 
@@ -22,15 +23,12 @@ const accountTypeOptions = ["User (Buyer)", "Farmer group"] as const
 export function RegisterForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState<string | null>(null)
 
   return (
     <form
       onSubmit={async (event) => {
         event.preventDefault()
         setLoading(true)
-        setError(null)
 
         const formData = new FormData(event.currentTarget)
         const role = roleFromAccountType(formData.get("accountType"))
@@ -46,11 +44,12 @@ export function RegisterForm() {
         })
 
         if (signUpError) {
-          setError(signUpError.message ?? "Could not create your account")
+          toast.error(signUpError.message ?? "Could not create your account")
           setLoading(false)
           return
         }
 
+        toast.success("Account created. Welcome to KrishiHaat!")
         router.push(dashboardPathForRole(role))
         router.refresh()
       }}
@@ -158,12 +157,6 @@ export function RegisterForm() {
         />
       </div>
 
-      {error && (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      )}
-
       <div className="mt-1 flex flex-wrap items-center gap-3">
         <Button
           type="submit"
@@ -178,13 +171,13 @@ export function RegisterForm() {
         <Button
           type="button"
           variant="outline"
-          disabled={googleLoading}
-          onClick={() => setGoogleLoading(true)}
+          onClick={() =>
+            toast.info(
+              "Google sign-in isn't available yet. Use your email and password instead."
+            )
+          }
           className="h-10 rounded-full px-5 font-medium"
         >
-          {googleLoading && (
-            <LoaderCircle className="animate-spin" aria-hidden="true" />
-          )}
           Continue with Google
         </Button>
       </div>

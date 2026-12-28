@@ -43,7 +43,7 @@ async function listUserSessions(
 
 // One batch lookup per distinct batch, failures tolerated: a row still shows
 // with its checkout metadata when the API is unavailable.
-async function loadBatches(
+export async function loadBatches(
   sessions: Stripe.Checkout.Session[]
 ): Promise<Map<string, Batch | null>> {
   const batches = new Map<string, Batch | null>()
@@ -66,7 +66,7 @@ async function loadBatches(
   return batches
 }
 
-function batchOf(
+export function batchOf(
   session: Stripe.Checkout.Session,
   batches: Map<string, Batch | null>
 ): Batch | null {
