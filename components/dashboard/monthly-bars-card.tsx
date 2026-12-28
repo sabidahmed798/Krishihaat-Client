@@ -7,7 +7,7 @@ export interface MonthlyBucket {
 
 // Rounds the per-tick step up to a readable value (1, 1.5, 2, 2.5, 3, 4, 5,
 // 6, 8 or 10 × a power of ten) so the axis lands on whole taka amounts.
-function niceMax(value: number): number {
+export function niceMax(value: number): number {
   const rough = value / 4
   const magnitude = Math.pow(10, Math.floor(Math.log10(rough)))
   const normalized = rough / magnitude
@@ -36,7 +36,7 @@ function niceMax(value: number): number {
 }
 
 // ৳0 · ৳15k · ৳1.5k — compact axis labels.
-function tickLabel(value: number): string {
+export function tickLabel(value: number): string {
   if (value >= 1000) {
     const thousands = value / 1000
     return `৳${Number.isInteger(thousands) ? thousands : thousands.toFixed(1)}k`
@@ -53,11 +53,13 @@ export function MonthlyBarsCard({
   subtitle,
   data,
   highlightColor = "var(--color-brand-orange)",
+  emptyText = "No paid pre-orders yet.",
 }: {
   title: string
   subtitle: string
   data: MonthlyBucket[]
   highlightColor?: string
+  emptyText?: string
 }) {
   const max = Math.max(0, ...data.map((entry) => entry.total))
   const hasData = max > 0
@@ -73,7 +75,7 @@ export function MonthlyBarsCard({
 
       {!hasData ? (
         <p className="flex min-h-[212px] flex-1 items-center justify-center text-[13px] text-brand-ink/60">
-          No paid pre-orders yet.
+          {emptyText}
         </p>
       ) : (
         <div className="mt-6 flex flex-1 flex-col">
