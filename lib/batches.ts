@@ -42,6 +42,8 @@ export interface BatchListQuery {
   district?: string
   sort?: string
   page?: number
+  /** Page size override; defaults to PAGE_SIZE. */
+  limit?: number
 }
 
 interface BatchListResponse {
@@ -64,7 +66,7 @@ export async function fetchBatches(
   if (query.sort) params.set("sort", query.sort)
 
   params.set("page", String(Math.max(1, query.page ?? 1)))
-  params.set("limit", String(PAGE_SIZE))
+  params.set("limit", String(query.limit ?? PAGE_SIZE))
 
   const response = await fetch(`${API_BASE_URL}/api/batches?${params}`, {
     signal,

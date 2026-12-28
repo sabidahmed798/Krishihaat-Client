@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 
 import { categoryColor } from "@/components/dashboard/category-colors"
+import { Reveal } from "@/components/reveal"
 import { Button } from "@/components/ui/button"
 import { fetchBatches, PAGE_SIZE, type Batch } from "@/lib/batches"
 
@@ -163,28 +164,30 @@ export function CropsInSeason() {
   return (
     <section className="bg-muted">
       <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-              Crops in Season
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              What farmer groups are harvesting right now — pick your crop,
-              pre-order in kg, and it ships fresh after harvest.
-            </p>
-          </div>
+        <Reveal>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                Crops in Season
+              </h2>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
+                What farmer groups are harvesting right now — pick your crop,
+                pre-order in kg, and it ships fresh after harvest.
+              </p>
+            </div>
 
-          <Link
-            href="/harvest-batches"
-            className="group inline-flex w-fit items-center gap-1.5 text-sm font-medium text-brand-teal underline-offset-4 hover:underline"
-          >
-            Browse all batches
-            <ArrowRightIcon
-              aria-hidden="true"
-              className="size-4 transition-transform group-hover:translate-x-0.5"
-            />
-          </Link>
-        </div>
+            <Link
+              href="/harvest-batches"
+              className="group inline-flex w-fit items-center gap-1.5 text-sm font-medium text-brand-teal underline-offset-4 hover:underline"
+            >
+              Browse all batches
+              <ArrowRightIcon
+                aria-hidden="true"
+                className="size-4 transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
+          </div>
+        </Reveal>
 
         <div aria-busy={isLoading} className="mt-10">
           {error ? (
@@ -210,59 +213,60 @@ export function CropsInSeason() {
             <TilesSkeleton />
           ) : tiles && tiles.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {tiles.map((tile) => {
+              {tiles.map((tile, index) => {
                 const color = categoryColor(tile.category)
                 const Icon = iconForCategory(tile.category)
                 const harvest = formatHarvest(tile.nextHarvest)
 
                 return (
-                  <Link
-                    key={tile.name}
-                    href={`/harvest-batches?search=${encodeURIComponent(tile.name)}`}
-                    className="group flex flex-col gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-brand-teal"
-                  >
-                    <span
-                      className="flex size-10 items-center justify-center rounded-full"
-                      style={{
-                        backgroundColor: `color-mix(in srgb, ${color} 15%, white)`,
-                        color,
-                      }}
+                  <Reveal key={tile.name} delay={Math.min(index, 5) * 80}>
+                    <Link
+                      href={`/harvest-batches?search=${encodeURIComponent(tile.name)}`}
+                      className="group flex h-full flex-col gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-brand-teal"
                     >
-                      <Icon aria-hidden="true" className="size-5" />
-                    </span>
+                      <span
+                        className="flex size-10 items-center justify-center rounded-full"
+                        style={{
+                          backgroundColor: `color-mix(in srgb, ${color} 15%, white)`,
+                          color,
+                        }}
+                      >
+                        <Icon aria-hidden="true" className="size-5" />
+                      </span>
 
-                    <div className="flex-1">
-                      <h3 className="text-base font-semibold text-foreground transition-colors group-hover:text-brand-teal">
-                        {tile.name}
-                      </h3>
-                      <p className="mt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                        {tile.category}
-                      </p>
-                    </div>
+                      <div className="flex-1">
+                        <h3 className="text-base font-semibold text-foreground transition-colors group-hover:text-brand-teal">
+                          {tile.name}
+                        </h3>
+                        <p className="mt-1 text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                          {tile.category}
+                        </p>
+                      </div>
 
-                    {harvest && (
-                      <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                        <CalendarDaysIcon
-                          aria-hidden="true"
-                          className="size-3.5 shrink-0"
-                        />
-                        Harvest {harvest}
-                      </p>
-                    )}
+                      {harvest && (
+                        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                          <CalendarDaysIcon
+                            aria-hidden="true"
+                            className="size-3.5 shrink-0"
+                          />
+                          Harvest {harvest}
+                        </p>
+                      )}
 
-                    <div className="flex items-baseline justify-between border-t border-border pt-3">
-                      <span className="text-sm font-semibold text-brand-ink">
-                        ৳{tile.fromPrice.toLocaleString("en-US")}
-                        <span className="font-normal text-muted-foreground">
-                          /kg
+                      <div className="flex items-baseline justify-between border-t border-border pt-3">
+                        <span className="text-sm font-semibold text-brand-ink">
+                          ৳{tile.fromPrice.toLocaleString("en-US")}
+                          <span className="font-normal text-muted-foreground">
+                            /kg
+                          </span>
                         </span>
-                      </span>
-                      <span className="text-xs text-muted-foreground">
-                        {tile.batchCount}{" "}
-                        {tile.batchCount === 1 ? "batch" : "batches"}
-                      </span>
-                    </div>
-                  </Link>
+                        <span className="text-xs text-muted-foreground">
+                          {tile.batchCount}{" "}
+                          {tile.batchCount === 1 ? "batch" : "batches"}
+                        </span>
+                      </div>
+                    </Link>
+                  </Reveal>
                 )
               })}
             </div>
