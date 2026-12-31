@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { LoaderCircle } from "lucide-react"
 
+import { GoogleIcon } from "@/components/google-icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "@/components/ui/toaster"
@@ -13,6 +14,26 @@ import { dashboardPathForRole } from "@/lib/roles"
 export function LoginForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+
+  // better-auth redirects the browser to Google and back to /dashboard,
+  // which then routes to the right dashboard for the account's role.
+  const continueWithGoogle = async () => {
+    setGoogleLoading(true)
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/dashboard",
+    })
+
+    if (error) {
+      toast.error(
+        error.code === "INVALID_ORIGIN"
+          ? "This address isn't trusted for login. Open the site via http://localhost:3000 and try again."
+          : (error.message ?? "Could not continue with Google")
+      )
+      setGoogleLoading(false)
+    }
+  }
 
   return (
     <form
@@ -27,7 +48,11 @@ export function LoginForm() {
         })
 
         if (signInError) {
-          toast.error(signInError.message ?? "Invalid email or password")
+          toast.error(
+            signInError.code === "INVALID_ORIGIN"
+              ? "This address isn't trusted for login. Open the site via http://localhost:3000 and try again."
+              : (signInError.message ?? "Invalid email or password")
+          )
           setLoading(false)
           return
         }
@@ -85,13 +110,15 @@ export function LoginForm() {
         <Button
           type="button"
           variant="outline"
-          onClick={() =>
-            toast.info(
-              "Google sign-in isn't available yet. Use your email and password instead."
-            )
-          }
+          disabled={googleLoading}
+          onClick={continueWithGoogle}
           className="h-10 rounded-full px-5 font-medium"
         >
+          {googleLoading ? (
+            <LoaderCircle className="animate-spin" aria-hidden="true" />
+          ) : (
+            <GoogleIcon className="size-4" />
+          )}
           Continue with Google
         </Button>
       </div>

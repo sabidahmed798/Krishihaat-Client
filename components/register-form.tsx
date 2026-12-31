@@ -4,6 +4,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { LoaderCircle } from "lucide-react"
 
+import { GoogleIcon } from "@/components/google-icon"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -23,6 +24,27 @@ const accountTypeOptions = ["User (Buyer)", "Farmer group"] as const
 export function RegisterForm() {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+
+  // Google sign-up creates the account with the default role ("user"); the
+  // browser then returns to /dashboard, which routes by role. A farmer group
+  // signing up with Google can pick its role later from the profile page.
+  const continueWithGoogle = async () => {
+    setGoogleLoading(true)
+    const { error } = await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/dashboard",
+    })
+
+    if (error) {
+      toast.error(
+        error.code === "INVALID_ORIGIN"
+          ? "This address isn't trusted for sign-up. Open the site via http://localhost:3000 and try again."
+          : (error.message ?? "Could not continue with Google")
+      )
+      setGoogleLoading(false)
+    }
+  }
 
   return (
     <form
@@ -44,7 +66,11 @@ export function RegisterForm() {
         })
 
         if (signUpError) {
-          toast.error(signUpError.message ?? "Could not create your account")
+          toast.error(
+            signUpError.code === "INVALID_ORIGIN"
+              ? "This address isn't trusted for sign-up. Open the site via http://localhost:3000 and try again."
+              : (signUpError.message ?? "Could not create your account")
+          )
           setLoading(false)
           return
         }
@@ -171,13 +197,15 @@ export function RegisterForm() {
         <Button
           type="button"
           variant="outline"
-          onClick={() =>
-            toast.info(
-              "Google sign-in isn't available yet. Use your email and password instead."
-            )
-          }
+          disabled={googleLoading}
+          onClick={continueWithGoogle}
           className="h-10 rounded-full px-5 font-medium"
         >
+          {googleLoading ? (
+            <LoaderCircle className="animate-spin" aria-hidden="true" />
+          ) : (
+            <GoogleIcon className="size-4" />
+          )}
           Continue with Google
         </Button>
       </div>

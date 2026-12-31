@@ -12,7 +12,7 @@ export default function RootLoading() {
         aria-hidden="true"
         className="size-8 animate-spin text-brand-teal"
       />
-      <p className="text-sm text-muted-foreground">Loading…</p>
+      <p className="text-sm font-medium text-foreground">Loading…</p>
     </div>
   )
 }

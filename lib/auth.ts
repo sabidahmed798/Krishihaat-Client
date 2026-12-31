@@ -9,10 +9,37 @@ const dbName = process.env.MONGODB_DB ?? "krishihaat-client"
 const client = new MongoClient(uri)
 const db = client.db(dbName)
 
+// better-auth rejects every state-changing request (sign-up, sign-in, …)
+// whose Origin header isn't trusted, so opening the app as 127.0.0.1 or
+// via the LAN address `next dev` prints used to fail with "Invalid origin".
+// Trust the local spellings; BETTER_AUTH_TRUSTED_ORIGINS (comma-separated)
+// adds anything else, e.g. a tunnel or another device.
+const extraTrustedOrigins = (process.env.BETTER_AUTH_TRUSTED_ORIGINS ?? "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
 export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  // "Continue with Google" on the login/register forms. Google accounts get
+  // the default role ("user"); operator/admin roles are only ever assigned
+  // through the email+password sign-up form or by an admin.
+  socialProviders: {
+    google: {
+      clientId: process.env.GOOGLE_CLIENT_ID ?? "",
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? "",
+      scope: ["email", "profile"],
+    },
+  },
+  trustedOrigins: [
+    "http://localhost:*",
+    "http://127.0.0.1:*",
+    "http://[::1]:*",
+    "http://192.168.*.*:*",
+    ...extraTrustedOrigins,
+  ],
   user: {
     additionalFields: {
       role: {
