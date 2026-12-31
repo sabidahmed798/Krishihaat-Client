@@ -3,11 +3,25 @@ import { nextCookies } from "better-auth/next-js"
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { MongoClient } from "mongodb"
 
-const uri = process.env.MONGODB_URI ?? "mongodb://localhost:27017"
-const dbName = process.env.MONGODB_DB ?? "krishihaat-client"
+// const uri = process.env.MONGODB_URI ?? "mongodb://localhost:27017"
+// const dbName = process.env.MONGODB_DB ?? "krishihaat-client"
 
-const client = new MongoClient(uri)
-const db = client.db(dbName)
+// const client = new MongoClient(uri)
+// const db = client.db(dbName)
+
+const uri = process.env.MONGODB_URI;
+
+if (!uri) {
+  throw new Error("Missing MONGO_URI environment variable");
+}
+
+const client = new MongoClient(uri, {
+  maxPoolSize: 10,
+});
+
+const clientPromise = client.connect();
+
+const db = (await clientPromise).db("krishihaat-client");
 
 // better-auth rejects every state-changing request (sign-up, sign-in, …)
 // whose Origin header isn't trusted, so opening the app as 127.0.0.1 or
